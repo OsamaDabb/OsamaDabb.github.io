@@ -37,3 +37,202 @@ Next up:
   voice, remove markers, commit (carried over).
 - Commit today's 29 proofreading fixes (currently uncommitted working-tree
   changes).
+
+--------------------------------------------------------------------------
+2026-07-28
+--------------------------------------------------------------------------
+Done:
+- Built "Leahdle": an unlisted poople-clone word ladder page
+  (leahdle.html) where every chain must end at "leah" (a friend's name,
+  not itself a dictionary word). Deliberately not linked from work.html
+  or the nav — Osama shares the URL directly.
+- assets/js/leahdle-words.js holds the ~2400-word 4-letter dictionary
+  (supplied by Osama as poople_words.txt) plus a curated
+  LEAHDLE_START_WORDS list of 37 common words, each verified offline
+  (Python BFS) to have a real path to "leah" through the dictionary.
+- assets/js/leahdle.js builds a client-side adjacency map at page load
+  (bucket-by-wildcard-pattern over POOPLE_WORDS + the "leah" target) so
+  each guess is validated as an O(1) set lookup — simultaneously checks
+  "differs by exactly one letter" and "is a real word" in one step, plus
+  a used-words check to block oscillating back and forth. Win triggers a
+  modal (placeholder image: images/sleepyFella.jpeg, placeholder quote —
+  Osama said he'd swap these for a real photo/quote later).
+- Reworked to match Osama's actual reference (Wordle/poople look) after
+  first draft used prose-style rows + a text input + shuffle button,
+  none of which matched. Now: every letter is its own bordered square
+  tile, the active guess is 4 separate auto-advancing single-char
+  boxes (backspace-to-previous, paste-to-fill, select-on-focus so
+  retyping overwrites) instead of one text box + a "Go" button, and the
+  "new starting word" shuffle control is gone entirely (start word is
+  picked once per game, no mid-game reroll).
+- Made the page fully standalone: dropped the site nav ribbon, the
+  contact/footer block, and the main.css/custom.css/jquery/main.js
+  dependency chain. leahdle.html now carries its own inline <style>
+  with a distinct color scheme (near-black/off-white + Wordle-green
+  accent, not the portfolio's indigo/slate) instead of the shared
+  theme variables. The `.leahdle-*` block that had been added to
+  custom.css was removed again — custom.css is back to its original
+  committed state (confirmed via `git status`, no diff).
+- Generalized the engine to support other target words later (e.g. a
+  future "Emmadle" for a different friend) and split responsibilities
+  into three files: assets/js/wordladder-dictionary.js (just
+  POOPLE_WORDS, target-agnostic, renamed from leahdle-words.js),
+  assets/js/leahdle-config.js (per-instance: GAME_TARGET = "leah",
+  GAME_START_WORDS — the file Osama repopulates per target), and
+  assets/js/wordladder-engine.js (the generic engine, renamed from
+  leahdle.js). The engine derives all on-page text (title, h1,
+  subtitle, win heading, GAME_NAME = "{Target}dle") from GAME_TARGET at
+  runtime, and self-checks at load time that every GAME_START_WORDS
+  entry actually has a path to GAME_TARGET (console.error if not) —
+  so a future config typo fails loudly instead of shipping an
+  unsolvable puzzle. To add a new target: copy leahdle.html + write a
+  new -config.js; no engine changes needed. leahdle.html's element ids
+  were renamed generic (game-title, game-chain, game-active-row, etc.)
+  to match.
+- Puzzle is now a fixed daily puzzle, not per-load random: the active
+  start word is picked deterministically from GAME_START_WORDS by
+  local calendar day (Date.UTC on local Y/M/D components, so DST
+  doesn't shift the boundary), changing at local midnight in the
+  player's own timezone. Removed the old "Play Again"/reroll flow
+  entirely — only "Restart chain" (replay today's word from scratch)
+  remains, both standalone and inside the win modal.
+- Highlighting changed from "letter that changed vs. the previous
+  guess" to real poople/Wordle-style semantics: a tile (in the chain
+  history AND live as you type in the active boxes) is highlighted iff
+  that letter matches the target word at that exact position,
+  independent of the previous guess.
+- Added a share feature: win modal now has "Share results", which
+  copies a Wordle-style block to the clipboard — "LEAHDLE {moves}/
+  {optimal}" header, one emoji row per chain word (🟩 for
+  target-position matches, ⬛ otherwise), plus the page's own URL.
+  {optimal} is the true shortest-path length from today's start word to
+  the target, computed via BFS over the same adjacency graph at load
+  time. Falls back to a `prompt()` with the text if the Clipboard API
+  is unavailable. Win modal also gained a "×" close button so you can
+  dismiss it without resetting (previously the modal blocked the
+  underlying restart control).
+- Verified: all referenced assets 200 via local `python3 -m http.server`
+  + curl; HTML tag balance, CSS/JS brace/paren/bracket balance checked
+  with small Python scripts; re-simulated the exact adjacency-build,
+  day-index, BFS-scoring, and emoji-share-line algorithms in Python
+  against the real embedded dictionary/config files (not just the
+  design) — confirmed determinism (same date -> same word every time),
+  confirmed all 37 start words still resolve to a valid path, and
+  confirmed one full optimal-path playthrough (hear -> year -> yeah ->
+  leah for 2026-07-28) produces the exact expected emoji rows and a
+  3/3 score. Still could NOT get a real browser screenshot — no
+  node/npm, no `pip`, no playwright, no chromium-cli available in this
+  sandbox — so the tile UI, auto-advancing boxes, and win modal have
+  never been visually confirmed. Committed: not yet (pending Osama's
+  go-ahead).
+
+- Osama tried it in a real browser himself and hand-edited
+  wordladder-engine.js directly (dropped the URL line from the share
+  text, changed the win-modal heading from a dynamic "You reached
+  {TARGET}!" to a static "YOU WIN!") — both edits kept as-is, not
+  reverted, since they were intentional.
+- Two follow-up corrections from that browser pass:
+  (1) tiles in the active (unsubmitted) guess were being colored green
+  live as typed — wrong; now the 4 input boxes stay visually neutral
+  (bordered, no color class) while typing, and letters are only
+  colored — green if it matches the target's letter at that position,
+  gray otherwise via a new `.tile.absent`/`--tile-absent` style — once
+  the row is actually submitted and moves into the chain history. No
+  flip animation, just an instant color reveal on submit, per Osama's
+  "doesn't have to be complex" note.
+  (2) Corrected a misread of the "different target words" ask: the
+  page/URL/branding stay fixed as "Leahdle" (GAME_NAME, now a plain
+  config constant, not derived from target/{Target}dle anymore).
+  What actually varies per day is the *puzzle content* itself — target
+  word AND start word both come from `leahdle-config.js`'s new
+  GAME_DAYS list (one entry per calendar day, indexed the same
+  Date.UTC-based way as before, wrapping via modulo). Each day entry
+  can also override the color theme (partial CSS-variable overrides
+  applied via inline styles on :root, e.g. `theme: { accent: "#e0607e"
+  }` — only overrides what you specify, rest of the page falls back to
+  its default light/dark theme) and that day's win-modal image/quote
+  (winImage/winQuote). Seeded 12 example days (all target "leah" for
+  now, reusing previously-verified start words; one demonstrates a
+  theme override) with instructive comments for Osama to extend
+  himself. The engine validates every GAME_DAYS entry's start->target
+  reachability at load (console.error on any bad pair, building/caching
+  a separate adjacency graph per distinct target since different days
+  could target different words).
+- Verified (still no browser available in this sandbox): HTML tag/CSS
+  brace balance, JS brace/paren/bracket balance, all assets 200 via
+  local `python3 -m http.server`, and re-simulated the exact
+  per-day-config selection + BFS reachability in Python against the
+  real config/dictionary files — confirmed all 12 seeded days resolve
+  to a valid path (0 unreachable), and confirmed the modulo wraparound
+  works (2026-08-09, 12 days after 2026-07-28, correctly cycles back to
+  the same day-0-relative entry).
+
+- Osama tried wiring up separate "not a word" vs "not a one-letter
+  change" error messages himself in submitGuess() (assets/js/
+  wordladder-engine.js) and got the adjacency data structure backwards:
+  his attempt checked `adjacency[currentWord()].size === 0` to detect
+  "not a word", but that's the neighbor-count of the *current* word,
+  not a validity check on the *guess*. Fixed by checking `guess in
+  adjacency` first (adjacency has an entry for every recognized word —
+  every POOPLE_WORDS entry plus that day's target — so this is exactly
+  "is this a real word" for free) and only then checking
+  `adjacency[currentWord()].has(guess)` for the one-letter-change case.
+  Verified both branches in Python against the real dictionary: a
+  nonsense string ("zzzz") now reports "isn't a word", a real-but-
+  unrelated word ("poop" from "hear") reports "isn't a one-letter
+  change", and a real adjacent word ("year" from "hear") passes.
+- Corrected another overcorrection: last session made GAME_NAME a fixed
+  config constant because Osama said the page/URL should stay
+  leahdle.html always — but he actually still wants the *displayed*
+  title/h1/tab-title/share-text name to change based on which target is
+  active (derived from the target variable), just without ever creating
+  a second HTML file. Removed GAME_NAME from leahdle-config.js;
+  wordladder-engine.js now computes it at runtime as
+  displayName(TARGET) + "dle" from that day's GAME_DAYS target (so
+  "leah" -> "Leahdle", a future "emma" day -> "Emmadle", etc.) — same
+  single leahdle.html throughout, only the day's `target` field changes.
+  Left the win-modal heading as the static "YOU WIN!" Osama had
+  hand-edited it to, since that was his own deliberate edit and the
+  request was specifically about title/page text, not that string.
+- Verified: JS brace/paren/bracket balance, all assets still 200 via
+  local `python3 -m http.server`, and re-simulated both the corrected
+  submitGuess() branching and the displayName() derivation in Python
+  against the real files.
+
+- Fixed the quote/attribution display bug: winQuote previously baked the
+  attribution into the same string with a literal "\n", which doesn't
+  render as a line break via textContent and stayed inside the curly
+  quote marks. Split into two config fields — winQuote (just the quote)
+  and winAttribution (optional, rendered outside the quote marks, on
+  its own line, via a new `<cite id="game-win-attribution">` element
+  with `display: block` in the CSS).
+- Osama trimmed GAME_DAYS down to 2 real entries (start words "melt" and
+  "hear", both -> target "leah") and reformatted the epoch in dayIndex()
+  from 2024-01-01 to 2026-07-28 (today) — both his own edits, left as-is.
+  Re-verified both start/target pairs in Python: melt->leah optimal 4
+  moves, hear->leah optimal 3 moves, both reachable.
+- Osama added the first real win-screen photo: images/mabel_eepy.jpeg.
+  It came in at full iPhone resolution (1926x1925, ~482KB) — resized
+  per the site's media convention (`convert -auto-orient -resize 1800x
+  -strip -quality 85`) down to 1800x1801 / ~325KB, in line with the
+  other images already in the repo (194-286KB). Wired into both
+  GAME_DAYS entries' winImage.
+- Committed: leahdle.html, assets/js/{wordladder-dictionary,
+  wordladder-engine,leahdle-config}.js, images/mabel_eepy.jpeg, and this
+  backlog entry. Osama said to leave the rest (populating the remaining
+  GAME_DAYS slots, real quotes beyond the current placeholder-ish one,
+  further browser testing) for a future session.
+
+Next up:
+- Play through a full chain in a real browser to confirm: input boxes
+  stay uncolored while typing and only flip color after Enter; the two
+  error messages show correctly for each case; the win modal's
+  image/quote/attribution render correctly for both live GAME_DAYS
+  entries. Still not visually confirmed by me — only logic-simulated in
+  Python — though Osama has opened/hand-edited the page himself
+  multiple times this session.
+- GAME_DAYS currently only has 2 entries (both target "leah", start
+  words "melt"/"hear") — Osama said he'd fill in more days/quotes later.
+- Rewrite the 3 "EDIT HERE" blocks in blog-thesis-defense.html in Osama's
+  voice, remove markers, commit (carried over, still open — markers
+  still present as of this session).
