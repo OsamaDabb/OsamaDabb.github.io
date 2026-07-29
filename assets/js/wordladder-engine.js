@@ -91,7 +91,7 @@
 	// calendar day, in the player's own timezone. Using local Y/M/D (rather
 	// than raw epoch ms) means DST transitions don't shift the day boundary.
 	function dayIndex(date) {
-		var epochUTC = Date.UTC(2026, 6, 28);
+		var epochUTC = Date.UTC(2026, 6, 29);
 		var todayUTC = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
 		return Math.floor((todayUTC - epochUTC) / 86400000);
 	}
