@@ -236,3 +236,25 @@ Next up:
 - Rewrite the 3 "EDIT HERE" blocks in blog-thesis-defense.html in Osama's
   voice, remove markers, commit (carried over, still open — markers
   still present as of this session).
+
+--------------------------------------------------------------------------
+2026-12-14
+--------------------------------------------------------------------------
+Done:
+- Osama has started the DPhil at Oxford. Updated index.html from
+  "incoming" to current: meta/og/twitter/JSON-LD descriptions, hero blurb
+  ("am now a DPhil student in EngSci at Oxford"), and moved KAUST from
+  JSON-LD `affiliation` to `alumniOf` (Oxford is now the sole affiliation).
+- "What's Next" box now describes DPhil work with Goulart/Armour on GPU
+  optimization for energy grids / power systems, potentially with
+  applications in Syria.
+- Left KAUST mentions in blog posts (thesis defense, teaching) and
+  work.html news items alone — they're historical, not current status.
+  Not committed.
+
+Next up:
+- Consider renaming the "What's Next" heading (e.g. "Current Work") now
+  that it describes present work; maybe add a DPhil/power-systems entry
+  to work.html once there's something to show.
+- Rewrite the 3 "EDIT HERE" blocks in blog-thesis-defense.html (carried over).
+- Leahdle browser playthrough + more GAME_DAYS (carried over).
