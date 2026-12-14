@@ -252,9 +252,12 @@ Done:
   work.html news items alone — they're historical, not current status.
   Not committed.
 
+- Follow-up: hero intro now leads with the DPhil (MS at KAUST second);
+  "What's Next" box retitled "DPhil Research" and the Syria mention
+  dropped at Osama's request.
+
 Next up:
-- Consider renaming the "What's Next" heading (e.g. "Current Work") now
-  that it describes present work; maybe add a DPhil/power-systems entry
-  to work.html once there's something to show.
+- Maybe add a DPhil/power-systems entry to work.html once there's
+  something to show.
 - Rewrite the 3 "EDIT HERE" blocks in blog-thesis-defense.html (carried over).
 - Leahdle browser playthrough + more GAME_DAYS (carried over).
